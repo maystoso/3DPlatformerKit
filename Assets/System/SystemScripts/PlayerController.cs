@@ -596,7 +596,7 @@ public class PlayerController : MonoBehaviour
         if (controlEnabled && allowCrouch && !isCrouching && crouchPressed)
         {
             isCrouching = true;
-            collider.size = new Vector2(originalColliderSize.x, crouchColliderHeight);
+            collider.size = new Vector3(originalColliderSize.x, crouchColliderHeight, originalColliderSize.z);
             collider.center = new Vector3(originalColliderOffset.x, -(crouchColliderHeight / 2), originalColliderOffset.z);
             if (systemVariables.slideParticle != null && !systemVariables.slideParticle.isPlaying)
             {
