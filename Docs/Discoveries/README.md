@@ -1,43 +1,58 @@
 # 3D Game Kit Discoveries
 
-All changes live in **Assets/Scenes/Discoveries.unity**, a copy of the Playground scene, so the original level is untouched.
-The screenshots are in this folder. Every number below was measured in Play mode.
+All my changes live in **Assets/Scenes/Discoveries.unity**, a copy of the Playground scene, so the original level is untouched.
+The screenshots are full Unity editor captures: Hierarchy on the left, Scene or Game view in the middle, the Inspector on the right showing the settings I changed, and the Project window at the bottom. Every number below was measured in Play mode.
 
 ---
 
-## 1. Jump Lab: measuring the jump (`01_jump_lab.png`)
+## 1. Jump Lab: measuring the jump
 
-![Jump Lab](01_jump_lab.png)
+![Jump Lab in the Scene view](01a_jumplab_scene.png)
 
-I built a "Jump Lab" off to the left of the spawn: a 60 m floor with a measuring wall behind it (a line every 1 m, orange every 5 m). Then I did the same running jump three ways and traced the path. **Tapping** jump gave about **2.6 m** of height. **Holding** it gave **4.5 m**. **Holding plus a double jump** reached **8.6 m** and carried me **37 m** forward in 2.4 s. The short hop comes from `JumpButtonReleased()`, which switches straight to fall gravity when you let go. It's the same trick as in the 2D kit. In 3D I had to build a ruler to see it, because there's no flat background to judge height against. One surprise: the Playground player starts with **0 double jumps**. You only get one from the powerup.
+I built a **JumpLab** object off to the left of the spawn (expanded in the Hierarchy). It's a long floor (**LabFloor**, a StaticBox prefab scaled to **60 × 20 × 14** in the Inspector) plus a **MarkerWall** with height lines **Height_1m … Height_14m** and distance lines **Dist_0m … Dist_50m**. Every 5th line is orange. **LabBridge** connects the lab to the start area so you can walk over in Play mode. The Inspector also shows that the floor's Box Collider uses **GroundPhysicsMaterial**, which matters later in #4.
 
-## 2. Depth is hard: adding a landing shadow (`02_landing_shadow.png`)
+![Jump Lab in Play mode](01b_jumplab_game.png)
 
-![Landing shadow](02_landing_shadow.png)
+In Play mode I did the same running jump three ways and traced the path. **Tapping** jump reached **2.6 m**, **holding** it reached **4.5 m**, and **holding plus a double jump** reached **8.6 m** and carried me **37 m** in 2.4 s. The Inspector on the right shows the values that cause this, under **Player → Player Controller → Jumping → Jump Values**: **Jump Force 600, Jump Gravity 12, Air Hang Gravity 6**. Letting go early switches straight to fall gravity, which is how the short hop works. The 2D kit had the same idea. In 3D I had to build a ruler, because there's no flat background to judge height against. One surprise: **Double Jumps** is **0** in the Playground. You only get one from the powerup, so I set it to 1 for this test.
 
-The biggest "this is 3D now" moment was misjudging landings. The sun is tilted 50°, so when I'm 4.5 m up, the real shadow lands **3.8 m away** from where I'll actually come down. From the chase camera it still *looks* like it's right under me. In the 2D kit the ground is always beside you on screen, so this problem never came up. I wrote a small script, `LandingShadow.cs`, which raycasts straight down and puts a dark disc where you'll land. The disc shrinks as you get higher, so it also shows your height. Most 3D platformers use this trick, and landings felt much more fair afterward.
+## 2. Depth is hard: adding a landing shadow
 
-## 3. Camera: closer, higher, and it dodges walls (`03_camera.png`)
+![Landing Shadow off](02a_shadow_off.png)
+![Landing Shadow on](02b_shadow_on.png)
 
-![Camera](03_camera.png)
+The biggest "this is 3D now" moment was misjudging landings. The **Directional Light** is tilted 50°, so when I'm 5 m up, the sun's shadow (the blue one) lands about **4 m away** from where I'll actually come down. From the chase camera it still *looks* like it's right under me. I wrote a small script, **LandingShadow**, and added it to the Player. You can see it at the bottom of the Player's Inspector with **Shadow Material = BlobShadow, Size 1.1, Max Distance 60, Min Scale 0.35**. It raycasts straight down and puts a dark disc where you'll land, shrinking it the higher you are. In the first screenshot the component's checkbox is **off** and only the sun shadow shows. In the second it's **on** and the black blob marks the real landing spot. In the 2D kit the ground was always beside you on screen, so this problem never came up.
 
-The Playground camera sits **15 m** behind the ball, which made the ball tiny. On the `CameraController` (Main Camera, inside GameController) I set the **distance to 9** and raised the **pivot 1.25 m**, so I can see over the ball and judge the floor better. I also found that the camera fires a ray backward from the player. If a wall is in the way, it pulls in, from 9 m down to **3 m** in the third panel, so the wall never blocks the view. The 2D camera never had to worry about something getting between it and the player.
+## 3. Camera: closer, higher, and it dodges walls
 
-## 4. Physics ramp: "slippery" isn't that slippery (`04_physics_ramp.png`)
+![Camera distance 15](03a_camera_15.png)
+![Camera distance 9](03b_camera_9.png)
+![Camera pulled in by a wall](03c_camera_wall.png)
 
-![Physics ramp](04_physics_ramp.png)
+The camera settings live on **GameController → CameraFollow → Main Camera → Camera Controller (Script)**. The Playground had **Camera Distance 15**, which made the ball tiny (first shot). I changed it to **Camera Distance 9** and **Camera Offset Y 1.25**, so the camera aims a bit above the ball and I can see over it (second shot). The third shot shows something I discovered. The camera fires a ray backward, using the layers in **Camera Layer Mask**. If a wall is in the way, it pulls in, here from 9 m to about **3 m**, minus the **Camera Clip Offset of 2**. That's why the ball suddenly fills the screen. The 2D camera never had to deal with something getting between it and the player.
 
-I built a 28° ramp and dropped eight physics prefabs down it at once. The **balls rolled about 47 m**. The **bouncy capsule** hopped its way down (the pink zigzag). The **normal and bouncy boxes didn't move at all**. The surprise was the **slippery box**. Its material has 0 friction, but it only crept down at about 1.1 m/s², which works out to an effective friction of about 0.4. On my first ramp (18°) it didn't slide at all. The cause is the ground's physics material, which uses **Friction Combine = Maximum**, so the *ground's* friction beats the box's. A slippery object is only slippery on another slippery surface (like the Ice Zone).
+## 4. Physics ramp: "slippery" isn't that slippery
 
-## 5. A moving platform that loops through 3D space (`05_moving_platform.png`)
+![Ground physics material](04a_ramp_groundmaterial.png)
 
-![Moving platform](05_moving_platform.png)
+I built a **PhysicsRamp** (a 28° **Ramp** plus a flat **Runout**) and dropped eight physics prefabs down it at once. The trails show where each one went. The balls rolled about **47 m**, the bouncy capsule hopped down (pink zigzag), and the normal and bouncy boxes **stuck**. The Inspector shows why the slippery box barely moved. I selected **GroundPhysicsMaterial** in the Project window (**Assets → PhysicsMaterials**), and its **Friction Combine** is set to **Maximum** with **0.2** friction. When two objects touch, Unity uses the *bigger* friction of the two, so the ground's friction wins.
 
-I added a new moving platform with **4 nodes** that travels in all three directions. It rises 5 m while moving 14 m away from the camera, slides 14 m sideways while climbing to 8 m, then comes back toward the camera and down to where it started. It moves at speed 0.35, pauses ¼ s at each node and 1 s at the start. In 2D a path only goes left, right, up and down. Here it also moves toward and away from the camera, which makes timing a jump onto it harder. I expected to slide off, but the ball **rode the whole 14-second loop**. The player's high-friction physics material is enough to carry it along, so no parenting script was needed.
+![Slippery box inspector](04b_ramp_slipperybox.png)
+
+Here the **PhysicsBoxSlippery** is selected. Its **Box Collider → Material** is **SlipperyMaterial** (0 friction), but it still only crept down at about 1.1 m/s², which works out to an effective friction of about 0.4. On my first, 18° ramp it didn't move at all. Lesson: a slippery object is only slippery on another slippery surface, like the kit's **IceZone**.
+
+## 5. A moving platform that loops through 3D space
+
+![Moving platform in the Scene view](05a_platform_scene.png)
+
+I added a **MovingObjectPath** prefab, renamed it **LoopingPlatform3D**, and gave it 4 nodes (**MovingObject Node0–Node3** in the Hierarchy, listed under **Nodes** in the Inspector). The **Add Node** button in the Inspector creates these too. The cyan lines in the Scene view are the kit's path gizmos (**Draw Lines** and **Node Color** in the Inspector). Settings: **Play On Start** and **Looping** on, **Speed 0.35**. The path rises 5 m while moving away from the camera, slides 14 m sideways while climbing to 8 m, then comes back down to the start. In 2D, paths only go left, right, up and down. Here the platform also moves toward and away from the camera, which makes timing a jump harder.
+
+![Riding the platform in Play mode](05b_platform_ride.png)
+
+In Play mode I expected to slide off, but the ball **rode the whole ~14-second loop**. Here it's paused at the second corner, 5 m up. The player's high-friction physics material is enough to carry it along, so no parenting script was needed. (The trails in the background are left over from the ramp test.)
 
 ---
 
 ### Bonus: leftovers from the 2D kit
 
-- The GameController still has a **Global Light 2D**, which does nothing in a 3D scene. The player's mesh also sits under an object called **"Sprites"**.
-- **Crouch bug:** `PlayerController.CheckIfCrouching()` set the box collider size using a `Vector2`. In 3D, the missing z value becomes **0**, so crouching turned the player into a paper-thin sheet (size `(1, 0.2, 0)`). I changed it to a `Vector3` that keeps the original depth.
+- In the Hierarchy, **GameController** still contains a **Global Light 2D** (visible in the camera screenshots), which does nothing in a 3D scene. The player's mesh also sits under an object called **"Sprites"**.
+- **Crouch bug:** `PlayerController.CheckIfCrouching()` set the Box Collider size with a `Vector2`. In 3D, the missing z value becomes **0**, so crouching turned the player into a paper-thin sheet (size `(1, 0.2, 0)`). I changed it to a `Vector3` that keeps the original depth.
