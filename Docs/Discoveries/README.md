@@ -52,7 +52,10 @@ In Play mode I expected to slide off, but the ball **rode the whole ~14-second l
 
 ---
 
-### Bonus: leftovers from the 2D kit
+## 6. Leftovers from the 2D kit
 
-- In the Hierarchy, **GameController** still contains a **Global Light 2D** (visible in the camera screenshots), which does nothing in a 3D scene. The player's mesh also sits under an object called **"Sprites"**.
-- **Crouch bug:** `PlayerController.CheckIfCrouching()` set the Box Collider size with a `Vector2`. In 3D, the missing z value becomes **0**, so crouching turned the player into a paper-thin sheet (size `(1, 0.2, 0)`). I changed it to a `Vector3` that keeps the original depth.
+![2D leftovers in the Hierarchy and Inspector](06_2d_leftovers.png)
+
+Digging through the Hierarchy, I found that this kit was clearly built on top of the 2D one. Under **GameController** there's still a **Global Light 2D**, a light that only affects 2D sprites, so it does nothing here. The player is split into **Player → Sprites → Ball → Sprite**. I selected that last object, and the Inspector shows it isn't a sprite at all. It has a **Sphere (Mesh Filter)** with **Mesh = Sphere** and a **Mesh Renderer** using **PlayerMaterial**. The 2D kit had a Sprite Renderer here. The names stayed the same and only the components were swapped for 3D. There's even a **Sprites** folder left in the Project window. It made me realize that a lot of the 2D kit's logic carried over unchanged: coyote time (**Coyote Time 0.5** on the Player Controller), the movement states, and the moving-platform nodes.
+
+Not every leftover is harmless. I found a real bug: **`PlayerController.CheckIfCrouching()`** set the Box Collider size with a `Vector2`. In 3D the missing z value becomes **0**, so crouching turned the player into a paper-thin sheet (size `(1, 0.2, 0)`) that could clip through walls. In 2D that line was fine because there's no depth. I changed it to a `Vector3` that keeps the original depth.
