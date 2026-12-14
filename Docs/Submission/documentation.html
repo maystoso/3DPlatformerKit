@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lantern Isle: Development Documentation</title>
+<style>
+  @font-face { font-family: "Pixelify"; src: url("../../Assets/System/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf"); }
+  @page { size: Letter; margin: 0.7in 0.75in; }
+  @page cover { margin: 0; }
+  :root { --ink: #1d1a2e; --soft: #4a4560; --amber: #d9932b; --gold: #ffc85a; --rule: #e6dcc8; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.5; margin: 0; }
+  h1, h2, h3, .pix { font-family: "Pixelify", "Segoe UI", sans-serif; font-weight: 600; }
+  h1 { font-size: 26pt; margin: 0 0 4pt; color: var(--ink); }
+  h1 + .kicker { margin-bottom: 18pt; }
+  h2 { font-size: 15pt; margin: 20pt 0 6pt; color: var(--ink); border-bottom: 2px solid var(--rule); padding-bottom: 3pt; }
+  h3 { font-size: 12pt; margin: 14pt 0 4pt; color: var(--soft); }
+  .kicker { font-family: "Pixelify", sans-serif; color: var(--amber); letter-spacing: 3px; font-size: 10pt; text-transform: uppercase; }
+  section.chapter { break-before: page; }
+  p { margin: 0 0 8pt; }
+  figure { margin: 6pt 0 14pt; break-inside: avoid; }
+  figure img { width: 100%; display: block; border: 1px solid #ccc; }
+  figcaption { font-size: 9pt; color: var(--soft); margin-top: 3pt; }
+  .entry { break-inside: avoid; margin-bottom: 10pt; }
+  .entry figure { margin: 4pt 0 0; }
+  .entry figure img { width: auto; max-width: 100%; max-height: 3.45in; margin: 0 auto; }
+  h2, h3, .kicker { break-after: avoid; }
+  table.keep { break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; margin: 6pt 0 14pt; font-size: 9.5pt; break-inside: auto; }
+  th { text-align: left; background: var(--ink); color: #fff; padding: 5pt 6pt; font-weight: 600; }
+  td { border-bottom: 1px solid var(--rule); padding: 5pt 6pt; vertical-align: top; }
+  tr { break-inside: avoid; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
+  .grid2 figure { margin: 0 0 4pt; }
+  .board { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt 12pt; margin-bottom: 10pt; }
+  .board figure { margin: 0; }
+  .board figcaption { font-style: italic; color: var(--ink); }
+  ul { margin: 0 0 8pt; padding-left: 16pt; }
+  li { margin-bottom: 3pt; }
+  .note { background: #f7f2e8; border-left: 4px solid var(--gold); padding: 7pt 10pt; margin: 8pt 0 12pt; font-size: 9.5pt; }
+  code { font-family: Consolas, monospace; font-size: 9pt; background: #f2eff7; padding: 0 2pt; }
+  a { color: #7a4d0a; }
+
+  /* cover */
+  .cover { page: cover; position: relative; width: 8.5in; height: 11in; background: #0f0d1a; color: #fff; overflow: hidden; }
+  .cover img { position: absolute; top: 0; left: 50%; height: 7.2in; transform: translateX(-50%); }
+  .cover .fade { position: absolute; top: 4.8in; left: 0; right: 0; height: 2.5in; background: linear-gradient(to bottom, rgba(15,13,26,0), #0f0d1a); }
+  .cover .text { position: absolute; top: 7.15in; left: 0.8in; right: 0.8in; }
+  .cover .title { font-family: "Pixelify", sans-serif; font-size: 58pt; color: var(--gold); line-height: 1; margin: 0; }
+  .cover .sub { font-family: "Pixelify", sans-serif; font-size: 16pt; margin: 10pt 0 26pt; color: #fff; }
+  .cover .meta { font-size: 11pt; color: #cfc8e6; line-height: 1.7; }
+  .toc { list-style: none; padding: 0; columns: 2; font-size: 10.5pt; }
+</style>
+</head>
+<body>
+
+<!-- ============================== COVER -->
+<div class="cover">
+  <img src="img/story_Title.jpg" alt="">
+  <div class="fade"></div>
+  <div class="text">
+    <p class="title">Lantern Isle</p>
+    <p class="sub">A 3D platformer in ten challenges</p>
+    <div class="meta">
+      Project development documentation<br>
+      Built in Unity 6 with the 3D Platformer Kit<br>
+      Play it: <span id="itch-cover">itch.io link (see last page)</span><br>
+      Source: github.com/maystoso/3DPlatformerKit
+    </div>
+  </div>
+</div>
+
+<!-- ============================== CONTENTS -->
+<section>
+  <h1>Contents</h1>
+  <p class="kicker">Lantern Isle</p>
+  <ol class="toc">
+    <li>1. 3D Discoveries</li>
+    <li>2. 3D Level Design</li>
+    <li>3. 3D Game</li>
+    <li>4. Playtesting notes and changes</li>
+    <li>5. Title screen and cutscene drawings</li>
+    <li>6. Additional work</li>
+    <li>7. Links</li>
+  </ol>
+  <figure><img src="img/shot_overview.jpg" alt=""><figcaption>Lantern Isle in play. The lighthouse is the goal.</figcaption></figure>
+</section>
+
+<!-- ============================== 1. DISCOVERIES -->
+<section class="chapter">
+  <p class="kicker">Part 1</p>
+  <h1>3D Discoveries</h1>
+
+  <div class="entry">
+    <p>First I built a long floor with a wall of height lines (1–14 m) and distance lines (0–50 m), so I could actually measure my jumps. In 3D there's no flat background to judge height against. Tapping jump got me 2.6 m high, holding it got 4.5 m, and holding plus a double jump got 8.6 m and carried me 37 m. Under Player Controller → Jump Values: Jump Force 600, Jump Gravity 12, Air Hang Gravity 6. Surprise: Double Jumps is set to 0 by default, so you only get one from the powerup.</p>
+    <figure><img src="img/doc_01.jpg" alt=""></figure>
+  </div>
+
+  <div class="entry">
+    <p>Constantly missing my landings was something a bit annoying from 2D. Now that the sun is tilted, so its shadow lands about 4 m away from where you actually come down. I wrote my own script, LandingShadow, and added it to the Player (Size 1.1, Max Distance 60, Min Scale 0.35). It puts a dark blob right under the ball that shrinks the higher you go. Toggling the checkbox off and on made a huge difference and was not present in 2D.</p>
+    <figure><img src="img/doc_02.jpg" alt=""></figure>
+  </div>
+
+  <div class="entry">
+    <p>Messed around with the camera on Main Camera → Camera Controller. The default Camera Distance of 15 made the ball tiny, so I changed it to 9 and set Camera Offset Y to 1.25 so I could see over the ball. I also discovered that the camera fires a ray backwards: if a wall gets in the way, it zooms in to about 3m (minus the Camera Clip Offset of 2). That's why the ball suddenly filled the whole screen when I backed into a wall.</p>
+    <figure><img src="img/doc_03.jpg" alt=""></figure>
+  </div>
+
+  <div class="entry">
+    <p>Built a steep ramp and dropped all eight physics objects down it at once, with colored trails to see where they went. The balls rolled about 47 m and the bouncy capsule zigzagged down, but the "slippery" box barely moved. It turns out GroundPhysicsMaterial has Friction Combine set to Maximum, so Unity always uses the higher friction of the two surfaces. A slippery box is only slippery on another slippery surface, like the Ice Zone.</p>
+    <figure><img src="img/doc_04.jpg" alt=""></figure>
+  </div>
+
+  <div class="entry">
+    <p>Made a moving platform (MovingObjectPath, renamed LoopingPlatform3D) with 4 nodes that loops through 3D space. It rises, slides sideways, and moves toward and away from the camera, which you can't do in 2D. I set Speed to 0.35 and turned on Play On Start and Looping, and the Add Node button made the path easy to build. I expected to slide off, but the ball rode the whole 14-second loop without any parenting script.</p>
+    <figure><img src="img/doc_05.jpg" alt=""></figure>
+  </div>
+</section>
+
+<!-- ============================== 2. LEVEL DESIGN -->
+<section class="chapter">
+  <p class="kicker">Part 2</p>
+  <h1>3D Level Design</h1>
+
+  <div class="entry">
+    <p>Challenge 1 is six round stones across the lagoon. They shrink from 5 m to 3.2 m across and rise from 0.8 m to 3.5 m, so the first jumps are generous and the last are real jumps. They also zig-zag in depth, which teaches you to judge distance toward and away from the camera early on, while it's safe.</p>
+    <figure><img src="img/doc_06.jpg" alt=""></figure>
+  </div>
+
+  <div class="entry">
+    <p>Challenge 2 is three switchback ramps from 4 m to 16 m, lined with kit Spike strips. Ramp A has full-width rows you jump. Ramp B has half-width rows that make you weave. Ramp C combines both: a slalom, then a double row you need a running jump to clear. Each turn is a flat landing (TurnT1, TurnT2), and CP2 waits at the top.</p>
+    <figure><img src="img/doc_07.jpg" alt=""></figure>
+  </div>
+
+  <div class="entry">
+    <p>Challenge 3 is a 22 m round floor ringed by ruined columns. The ring hems you in, and the gap opposite the entrance is the exit. Selected is Sweeper_RotatingObject, the kit Rotating Object with Rotate Direction (0, 48, 0): one turn every 7.5 s. It carries two kinds of arm, and they ask opposite things of you. The red arms are low (0.6 m), so you jump over them. The yellow arms are high (3.4 m), so you stay on the ground, because a jump hits them. The colors keep that rule readable mid-panic, and the challenge uses height rather than just timing.</p>
+    <figure><img src="img/doc_08.jpg" alt=""></figure>
+  </div>
+
+  <div class="entry">
+    <p>Challenge 4 is two kit MovingObject ferries across a gorge. FerryA_Depth moves toward and away from the camera, which makes it hard to judge. FerryB_Loop runs a four-node loop that dips low and rises high. Both pause 2 s at each stop, so there is always a calm moment to board.</p>
+    <figure><img src="img/doc_09.jpg" alt=""></figure>
+  </div>
+
+  <div class="entry">
+    <p>Challenge 5 is the line of green-outlined slabs in the middle of the view. Each one sinks 0.8 s after you land and comes back 2.2 s later, so you have to keep moving. The selected StepTrigger shows the logic in the Inspector: its Trigger Enter Event calls Timer.StartTimer on the slab. The Timer then calls MovingObject.MoveToNode(0), the "sunk" node, and the slab returns to its home node by itself.</p>
+    <figure><img src="img/doc_10.jpg" alt=""></figure>
+  </div>
+
+  <div class="entry">
+    <p>Challenge 6 is the level's breather: a 30 × 30 m walled ruin with nothing that can kill you. The walls are 16 m tall, so it feels enclosed after the open gorge. The puzzle is to press two kit Buttons. Switch A is on the high balcony, reached by StairBlock1/2. Switch B is on the CentralColumn, reached by three stubs. Lamps beside the gate (GateLampA/B_On in the Hierarchy) light up as each switch is pressed.</p>
+    <figure><img src="img/doc_11.jpg" alt=""></figure>
+  </div>
+
+  <div class="entry">
+    <p>Outside the gate, the path ends at a sheer 16 m cliff, the ridge ledge Ridge_R1 high on the right. The only way up is the yellow pad on Ledge_W1. This is the kit LaunchingPlatform prefab, whose child MovingObject is selected. I moved Node0 to (0, +8, −4) from the pad, so the flick throws you about 21 m up and 20 m toward the ridge. It's a single moment where the level lifts you higher than you could ever jump, which marks the move from Act II into Act III.</p>
+    <figure><img src="img/doc_12.jpg" alt=""></figure>
+  </div>
+
+  <div class="entry">
+    <p>These are five 3.6 m rock fins along the island's outer edge, with the open sea on one side. It's the most exposed part of the climb. The magenta boxes are kit AreaEffectors, one per gap. The selected Crosswind_AreaEffector has Applied Force ≈ (−9, 0, −0.3), which pushes outward toward the sea (west, here). The wind has a rhythm: a crosswind, then a calm gap to breathe, another crosswind, then a Tailwind_AreaEffector that pushes you along the path so you overshoot, and a last crosswind. Flags on each fin and light streaks (WindStreak in the Hierarchy) show which way it blows, so you can see the wind before you feel it.</p>
+    <figure><img src="img/doc_13.jpg" alt=""></figure>
+  </div>
+
+  <div class="entry">
+    <p>Looking down into ChimneyRock through its open top. After the exposed ridge, this is deliberately dark and tight: a 12 × 12 m stone chimney lit only by two warm point lights. You climb it on two kit MovingObject elevators and two wall ledges, zig-zagging from the west door (42 m) to an exit door near the top (64 m). Selected is ElevatorA/Platform: Speed 0.36, with two nodes 8 m apart (ElevatorA Node0/Node1). Each elevator waits 1.4–1.6 s at each end. You ride it up, then jump off at the top onto the next ledge. The squeeze is there to set up the release. The exit door opens straight onto the bridge in Shot 11.</p>
+    <figure><img src="img/doc_14.jpg" alt=""></figure>
+  </div>
+
+  <div class="entry">
+    <p>The finale climbs the lighthouse itself: 8 steps cantilevered off the tower, each 45° further round and 3 m higher, from the summit up to the gallery. Because the climb wraps around the tower, the camera keeps swinging and the sea, island and every earlier challenge pass below you. The hazard is three kit Rotating Objects, the "lens vanes" (yellow bars). Each sweeps across one step at head height. Selected is LensVanes_Mid with Rotate Direction (0, 48, 0). The low vanes pass every 4.5 s, the middle ones every 3.75 s, and the top ones every 2.8 s, so the rhythm quickens as you near the top. The BeaconTrigger box (green, around the gallery) is the finish.</p>
+    <figure><img src="img/doc_15.jpg" alt=""></figure>
+    <figure><img src="img/doc_16.jpg" alt=""></figure>
+  </div>
+</section>
+
+<!-- ============================== 3. GAME -->
+<section class="chapter">
+  <p class="kicker">Part 3</p>
+  <h1>3D Game</h1>
+
+  <h3>The story</h3>
+  <p>A storm has put out the beacon on Lantern Isle, and the fishing fleet is lost in the fog. Pip, the keeper's apprentice, climbs ten challenges to relight it.</p>
+  <p>The story plays out in the level: the dark lighthouse is in view from the start, lanterns relight as you climb, and five boats sail closer with each one. When the beacon is lit, they come into the cove.</p>
+
+  <figure><img src="img/shot_1.jpg" alt=""><figcaption>The opening shot frames the goal: the dark lighthouse.</figcaption></figure>
+
+  <h3>Scene flow</h3>
+  <table>
+    <tr><th>Scene</th><th>What happens</th></tr>
+    <tr><td>Title screen</td><td>Title art and best scores.</td></tr>
+    <tr><td>Cutscene 1: <i>The Storm</i></td><td>The beacon goes dark; the fleet is lost.</td></tr>
+    <tr><td>Cutscene 2: <i>The Climb</i></td><td>A preview of the path ahead.</td></tr>
+    <tr><td>Lantern Isle</td><td>The ten challenges.</td></tr>
+    <tr><td>Cutscene 3: <i>Homecoming</i></td><td>The fleet follows the light home.</td></tr>
+    <tr><td>Win screen</td><td>Rank, time, sparks and falls.</td></tr>
+  </table>
+
+  <h3>How the game meets the brief</h3>
+  <table>
+    <tr><th style="width:28%">Requirement</th><th>Lantern Isle</th></tr>
+    <tr><td>10+ challenges, 5+ with triggers</td><td>10 challenges. Triggers in 1 (camera shot), 2 (spikes), 5 (sinking slabs), 6 (switches and gate), 8 (wind) and 10 (finish), plus a checkpoint in each.</td></tr>
+    <tr><td>Good use of 3D space</td><td>The route spirals up the island from sea level to 91 m. Every path sits on rock; a script confirmed only moving parts aren't touching anything.</td></tr>
+    <tr><td>Difficulty progression</td><td>Wide and forgiving at the bottom, then timing, then narrow and windy, then the tight lighthouse spiral.</td></tr>
+    <tr><td>Environmental narrative</td><td>The lighthouse, lanterns and fleet tell the story. No instruction signs (Part 4).</td></tr>
+    <tr><td>Sound and music</td><td>Music that speeds up at lantern 6, plus sound effects.</td></tr>
+    <tr><td>Title, cutscenes, win screen</td><td>All three (Part 5).</td></tr>
+  </table>
+
+  <h3>Extra features</h3>
+  <table>
+    <tr><th style="width:22%">Feature</th><th>What it is</th></tr>
+    <tr><td>30 sparks</td><td>Three hidden collectibles per challenge.</td></tr>
+    <tr><td>10 lanterns</td><td>Checkpoints that light up and add a line about the fleet.</td></tr>
+    <tr><td>Place names</td><td>Each challenge's name fades in when you arrive.</td></tr>
+    <tr><td>HUD and pause stats</td><td>Sparks, lanterns, timer, and stats per challenge.</td></tr>
+    <tr><td>Ranks</td><td>Five ranks from Apprentice to Legendary Keeper; best scores are saved.</td></tr>
+  </table>
+
+  <div class="grid2">
+    <figure><img src="img/shot_2.jpg" alt=""></figure>
+    <figure><img src="img/shot_3.jpg" alt=""></figure>
+    <figure><img src="img/shot_4.jpg" alt=""></figure>
+    <figure><img src="img/shot_5.jpg" alt=""></figure>
+  </div>
+
+  <h3>Controls</h3>
+  <table>
+    <tr><th>Action</th><th>Keyboard and mouse</th><th>Gamepad</th></tr>
+    <tr><td>Move</td><td>WASD</td><td>Left stick</td></tr>
+    <tr><td>Camera</td><td>Mouse</td><td>Right stick</td></tr>
+    <tr><td>Jump</td><td>Space</td><td>Cross</td></tr>
+    <tr><td>Pause</td><td>Esc</td><td>Options</td></tr>
+  </table>
+</section>
+
+<!-- ============================== 4. PLAYTESTING -->
+<section class="chapter">
+  <p class="kicker">Part 4</p>
+  <h1>Playtesting notes and changes</h1>
+
+  <h2>Round 1: the level</h2>
+  <p>An autopilot played each challenge with the real controls and logged every death. I fixed the level until it reached the beacon with 0 deaths.</p>
+  <table class="keep">
+    <tr><th style="width:4%">#</th><th style="width:40%">Problem</th><th>Change</th></tr>
+    <tr><td>1</td><td>The courtyard gate closed again after opening.</td><td>Made it stop at its last node.</td></tr>
+    <tr><td>2</td><td>The wind was too strong.</td><td>Force lowered from 24 to 9.</td></tr>
+    <tr><td>3</td><td>The ridge fins were too small.</td><td>Widened from 2.8 m to 3.6 m.</td></tr>
+    <tr><td>4</td><td>The lighthouse steps were too tall.</td><td>3.5 m down to 3 m.</td></tr>
+    <tr><td>5</td><td>The sinking slabs dropped too fast.</td><td>Delay 0.55 s → 0.8 s.</td></tr>
+    <tr><td>6</td><td>The middle lens vanes left no safe gap.</td><td>Three bars → two, slightly slower.</td></tr>
+    <tr><td>7</td><td>The Lift Shaft exit jump was too long.</td><td>Moved the ledge closer.</td></tr>
+    <tr><td>8</td><td>Small lips stopped the ball dead.</td><td>Made those edges flush.</td></tr>
+  </table>
+
+  <h2>Round 2: the full game</h2>
+  <p>I played title to win screen and back, checking falls, pause, music, the fleet and all 30 sparks. It finished with 0 falls and no console errors.</p>
+  <table class="keep">
+    <tr><th style="width:4%">#</th><th style="width:40%">Problem</th><th>Change</th></tr>
+    <tr><td>1</td><td>Some checkpoints could be walked past.</td><td>Triggers now cover the whole platform.</td></tr>
+    <tr><td>2</td><td>Skipping lantern 6 skipped the music change.</td><td>It starts at lantern 6 or later.</td></tr>
+    <tr><td>3</td><td>The skip hint was cut off in wide windows.</td><td>Anchored to the corner.</td></tr>
+    <tr><td>4</td><td>The win screen text overflowed.</td><td>Panel enlarged.</td></tr>
+    <tr><td>5</td><td>The controls hint named the wrong buttons.</td><td>Now names keys and sticks only.</td></tr>
+    <tr><td>6</td><td>The fleet was too small to notice.</td><td>Bigger boats that come closer.</td></tr>
+    <tr><td>7</td><td>Lanterns didn't move the story along.</td><td>Each adds a line about the fleet.</td></tr>
+  </table>
+
+  <h2>Round 3: letting the level speak</h2>
+  <p>Too much text told the player what to do, so I removed it: the three sign bubbles, "CHALLENGE n OF 10" and the instruction lines, the opening goal message, the orders in lantern messages, and the pause menu numbers. Only the controls hint remains.</p>
+
+  <h2>Builds</h2>
+  <p id="builds-text">I tested the WebGL build in a browser and fixed three problems:</p>
+  <table class="keep">
+    <tr><th style="width:4%">#</th><th style="width:40%">Problem</th><th>Change</th></tr>
+    <tr><td>1</td><td>A failed mouse lock showed an error and stopped the game.</td><td>A post-build script (<code>WebGLPagePatch.cs</code>) makes the page ignore it.</td></tr>
+    <tr><td>2</td><td>The level was invisible.</td><td>Turned on additional-light shadows in the Mobile render settings.</td></tr>
+    <tr><td>3</td><td>Esc on the win screen tried to quit.</td><td>Any key returns to the title.</td></tr>
+  </table>
+</section>
+
+<!-- ============================== 5. STORYBOARDS -->
+<section class="chapter">
+  <p class="kicker">Part 5</p>
+  <h1>Title screen and cutscene drawings</h1>
+  <p>I staged each panel in the level itself with a camera, lighting and the boats, so the cutscenes show the island you then climb.</p>
+
+  <h3>Title screen</h3>
+  <figure><img src="img/story_Title.jpg" alt=""><figcaption>The island at sunset, beacon dark.</figcaption></figure>
+
+  <h3>Cutscene 1: The Storm</h3>
+  <div class="board">
+    <figure><img src="img/story_C1_1.jpg" alt=""><figcaption>"Every evening, the beacon on Lantern Isle lights the way home for the fishing fleet."</figcaption></figure>
+    <figure><img src="img/story_C1_2.jpg" alt=""><figcaption>"But tonight a storm rolled in... and the beacon went dark."</figcaption></figure>
+    <figure><img src="img/story_C1_3.jpg" alt=""><figcaption>"Out in the fog, the fleet can't see the island. They're lost."</figcaption></figure>
+    <figure><img src="img/story_C1_4.jpg" alt=""><figcaption>"Pip, the keeper's young apprentice, is the only one close enough to help."</figcaption></figure>
+  </div>
+
+  <h3>Cutscene 2: The Climb</h3>
+  <div class="board">
+    <figure><img src="img/story_C2_1.jpg" alt=""><figcaption>"The old keepers' path winds all the way up the island, through ten trials."</figcaption></figure>
+    <figure><img src="img/story_C2_2.jpg" alt=""><figcaption>"Spike traps, sinking slabs and sweeping arms still guard the way."</figcaption></figure>
+    <figure><img src="img/story_C2_3.jpg" alt=""><figcaption>"Pip must get through the old Keepers' Courtyard and over the windy ridge..."</figcaption></figure>
+    <figure><img src="img/story_C2_4.jpg" alt=""><figcaption>"...then climb the lighthouse and relight the beacon. Light every lantern on the way, so the fleet can follow!"</figcaption></figure>
+  </div>
+
+  <h3>Cutscene 3: Homecoming</h3>
+  <div class="board">
+    <figure><img src="img/story_C3_1.jpg" alt=""><figcaption>"The beacon blazes back to life!"</figcaption></figure>
+    <figure><img src="img/story_C3_2.jpg" alt=""><figcaption>"Far out in the fog, the fleet sees the light and turns for home."</figcaption></figure>
+    <figure><img src="img/story_C3_3.jpg" alt=""><figcaption>"One by one, the boats follow the lanterns into the cove, safe."</figcaption></figure>
+    <figure><img src="img/story_C3_4.jpg" alt=""><figcaption>"Tonight, Lantern Isle has a new keeper."</figcaption></figure>
+  </div>
+
+  <h3>Win screen</h3>
+  <figure><img src="img/story_Win.jpg" alt=""><figcaption>The beacon lit at night, with your results on top.</figcaption></figure>
+</section>
+
+<!-- ============================== 6. ADDITIONAL -->
+<section class="chapter">
+  <p class="kicker">Part 6</p>
+  <h1>Additional work</h1>
+  <h3>My own scripts</h3>
+  <p>A small game layer on top of the kit, without changing any kit scripts:</p>
+  <table>
+    <tr><th style="width:26%">Script</th><th>What it does</th></tr>
+    <tr><td><code>LandingShadow</code></td><td>Blob shadow under the ball.</td></tr>
+    <tr><td><code>LanternRun</code></td><td>Time, falls, sparks, ranks and best scores.</td></tr>
+    <tr><td><code>LanternGame</code></td><td>HUD, place names, lantern messages and pause stats.</td></tr>
+    <tr><td><code>Spark</code>, <code>LanternPostLight</code>, <code>LanternFleet</code></td><td>Collectibles, lantern posts and the boats.</td></tr>
+    <tr><td><code>LanternMusic</code></td><td>Music that crossfades between scenes.</td></tr>
+    <tr><td><code>CutsceneCaptions</code>, <code>LanternTitleInfo</code>, <code>LanternWinScreen</code></td><td>Cutscenes, title screen scores and the results screen.</td></tr>
+  </table>
+  <h3>Testing tools</h3>
+  <p>An autopilot and recording scripts for testing, screenshots and the clip. Removed before building.</p>
+  <h3>Credits</h3>
+  <p>3D Platformer Kit. Music from freepd.com and Freesound (CC0). Font: Pixelify Sans (OFL).</p>
+</section>
+
+<!-- ============================== 7. LINKS -->
+<section>
+  <p class="kicker">Part 7</p>
+  <h1>Links</h1>
+  <table>
+    <tr><th style="width:22%"></th><th>Link</th></tr>
+    <tr><td>itch.io page</td><td id="itch-link">To be added once the page is published.</td></tr>
+    <tr><td>GitHub</td><td><a href="https://github.com/maystoso/3DPlatformerKit">https://github.com/maystoso/3DPlatformerKit</a></td></tr>
+  </table>
+</section>
+
+</body>
+</html>
