@@ -1,5 +1,7 @@
 fileFormatVersion: 2
 guid: 4f65e57f8c3384284b82eb2a9c5afbbe
+labels:
+- LanternIsleRetimed
 NativeFormatImporter:
   externalObjects: {}
   mainObjectFileID: 7400000

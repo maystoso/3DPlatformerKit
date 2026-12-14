@@ -9,8 +9,17 @@ EditorBuildSettings:
     path: Assets/Scenes/UiScenes/TitleScreen.unity
     guid: ce3f852853f994bf5836effaab3dfe0b
   - enabled: 1
+    path: Assets/Scenes/UiScenes/Cutscenes/Cutscene1.unity
+    guid: 989ccc9b85cfc474187a1034da6f8baf
+  - enabled: 1
+    path: Assets/Scenes/UiScenes/Cutscenes/Cutscene2.unity
+    guid: 687697481e1fb449cb1bbb4567b50f4f
+  - enabled: 1
     path: Assets/Scenes/LanternIsle.unity
-    guid: 5a00ba970cc2ba140b38459756f8099e
+    guid: 59aaf1c02d461e448a7a04bd1b509f27
+  - enabled: 1
+    path: Assets/Scenes/UiScenes/Cutscenes/Cutscene3.unity
+    guid: af41d6c01f8f54582a41cb209e2f70c1
   - enabled: 1
     path: Assets/Scenes/UiScenes/WinScreen.unity
     guid: ca24066a358f64121aa08929e28f3586
